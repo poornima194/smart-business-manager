@@ -1,0 +1,25 @@
+<h2>Product Management</h2>
+
+<form action="/save" method="post">
+    Name: <input type="text" name="name"><br>
+    Price: <input type="text" name="price"><br>
+    Quantity: <input type="text" name="quantity"><br>
+    <button>Add</button>
+</form>
+
+<hr>
+
+<table border="1">
+<tr>
+<th>Name</th><th>Price</th><th>Qty</th><th>Action</th>
+</tr>
+
+<tr th:each="p : ${products}">
+<td th:text="${p.name}"></td>
+<td th:text="${p.price}"></td>
+<td th:text="${p.quantity}"></td>
+<td>
+<a th:href="@{/delete/{id}(id=${p.id})}">Delete</a>
+</td>
+</tr>
+</table>
