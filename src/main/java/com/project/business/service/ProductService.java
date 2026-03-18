@@ -23,4 +23,12 @@ public class ProductService {
     public void delete(int id) {
         repo.deleteById(id);
     }
+
+    public Product getById(int id) {
+        return repo.findById(id).orElse(null);
+    }
+
+    public List<Product> search(String keyword) {
+        return repo.findByNameContaining(keyword);
+    }
 }
