@@ -13,6 +13,11 @@ public class Product {
     private double price;
     private int quantity;
 
+    // ✅ ADD THIS
+    private String category;
+
+    // getters & setters
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -24,4 +29,8 @@ public class Product {
 
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
+
+    // ✅ NEW
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
 }

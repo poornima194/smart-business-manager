@@ -31,11 +31,24 @@ public class ProductController {
                 .mapToDouble(p -> p.getPrice() * p.getQuantity())
                 .sum();
 
+        // ✅ NEW DASHBOARD LOGIC
+        long lowStockCount = list.stream()
+                .filter(p -> p.getQuantity() < 5)
+                .count();
+
+        double maxPrice = list.stream()
+                .mapToDouble(Product::getPrice)
+                .max()
+                .orElse(0);
+
         model.addAttribute("products", list);
         model.addAttribute("product", new Product());
         model.addAttribute("totalProducts", list.size());
         model.addAttribute("totalValue", totalValue);
-        model.addAttribute("username", principal.getName());
+        model.addAttribute("lowStockCount", lowStockCount); // NEW
+        model.addAttribute("maxPrice", maxPrice); // NEW
+
+        model.addAttribute("username", principal != null ? principal.getName() : "Guest");
 
         model.addAttribute("names", list.stream().map(Product::getName).toList());
         model.addAttribute("quantities", list.stream().map(Product::getQuantity).toList());
@@ -59,11 +72,24 @@ public class ProductController {
                 .mapToDouble(pr -> pr.getPrice() * pr.getQuantity())
                 .sum();
 
+        // ✅ SAME DASHBOARD LOGIC HERE ALSO
+        long lowStockCount = list.stream()
+                .filter(pr -> pr.getQuantity() < 5)
+                .count();
+
+        double maxPrice = list.stream()
+                .mapToDouble(Product::getPrice)
+                .max()
+                .orElse(0);
+
         model.addAttribute("product", p);
         model.addAttribute("products", list);
         model.addAttribute("totalProducts", list.size());
         model.addAttribute("totalValue", totalValue);
-        model.addAttribute("username", principal.getName());
+        model.addAttribute("lowStockCount", lowStockCount);
+        model.addAttribute("maxPrice", maxPrice);
+
+        model.addAttribute("username", principal != null ? principal.getName() : "Guest");
 
         model.addAttribute("names", list.stream().map(Product::getName).toList());
         model.addAttribute("quantities", list.stream().map(Product::getQuantity).toList());
@@ -73,7 +99,11 @@ public class ProductController {
 
     @GetMapping("/delete/{id}")
     public String delete(@PathVariable int id) {
-        service.delete(id);
+        try {
+            service.delete(id);
+        } catch (Exception e) {
+            e.printStackTrace(); // helps debug
+        }
         return "redirect:/products";
     }
 
@@ -86,11 +116,56 @@ public class ProductController {
                 .mapToDouble(p -> p.getPrice() * p.getQuantity())
                 .sum();
 
+        long lowStockCount = list.stream()
+                .filter(p -> p.getQuantity() < 5)
+                .count();
+
+        double maxPrice = list.stream()
+                .mapToDouble(Product::getPrice)
+                .max()
+                .orElse(0);
+
         model.addAttribute("products", list);
         model.addAttribute("product", new Product());
         model.addAttribute("totalProducts", list.size());
         model.addAttribute("totalValue", totalValue);
-        model.addAttribute("username", principal.getName());
+        model.addAttribute("lowStockCount", lowStockCount);
+        model.addAttribute("maxPrice", maxPrice);
+
+        model.addAttribute("username", principal != null ? principal.getName() : "Guest");
+
+        model.addAttribute("names", list.stream().map(Product::getName).toList());
+        model.addAttribute("quantities", list.stream().map(Product::getQuantity).toList());
+
+        return "products";
+    }
+
+    @GetMapping("/filter")
+    public String filter(@RequestParam String category, Model model, Principal principal) {
+
+        List<Product> list = service.getByCategory(category);
+
+        double totalValue = list.stream()
+                .mapToDouble(p -> p.getPrice() * p.getQuantity())
+                .sum();
+
+        long lowStockCount = list.stream()
+                .filter(p -> p.getQuantity() < 5)
+                .count();
+
+        double maxPrice = list.stream()
+                .mapToDouble(Product::getPrice)
+                .max()
+                .orElse(0);
+
+        model.addAttribute("products", list);
+        model.addAttribute("product", new Product());
+        model.addAttribute("totalProducts", list.size());
+        model.addAttribute("totalValue", totalValue);
+        model.addAttribute("lowStockCount", lowStockCount);
+        model.addAttribute("maxPrice", maxPrice);
+
+        model.addAttribute("username", principal != null ? principal.getName() : "Guest");
 
         model.addAttribute("names", list.stream().map(Product::getName).toList());
         model.addAttribute("quantities", list.stream().map(Product::getQuantity).toList());
